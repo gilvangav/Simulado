@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulado — Diagnóstico de Redes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0b2f6b; --navy2:#123f8c; --ink:#16233b; --mut:#5b6b85; --line:#d9e2f0;
+  --bg:#f3f6fb; --card:#fff; --green:#12a150; --green2:#e7f7ee; --red:#e03131; --red2:#fdecec;
+  --amber:#f59f00; --blue:#1c7ed6; --blue2:#e8f1fc;
+  --hd:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --bd:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--bd);color:var(--ink);background:var(--bg);line-height:1.5;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.hide{display:none!important}
+
+/* ---------- topo ---------- */
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;box-shadow:0 2px 10px rgba(11,47,107,.25)}
+.top .in{max-width:900px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;flex:none}
+.top h1{font:800 22px/1 var(--hd);letter-spacing:.5px;text-transform:uppercase;margin:0}
+.top small{display:block;font:500 12px/1.2 var(--bd);opacity:.8;margin-top:3px}
+.top .sp{flex:1}
+.pill{background:rgba(255,255,255,.14);border-radius:99px;padding:6px 12px;font:600 14px var(--mono);white-space:nowrap}
+.bar{height:6px;background:rgba(255,255,255,.18)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#37d67a,#9af0b9);transition:width .4s}
+
+/* ---------- cartões ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 6px 24px rgba(16,40,90,.06)}
+h2{font:800 34px/1.05 var(--hd);color:var(--navy);text-transform:uppercase;margin:0 0 6px;letter-spacing:.3px}
+.lead{color:var(--mut);margin:0 0 16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.fact{background:var(--blue2);border-radius:14px;padding:12px;text-align:center}
+.fact b{display:block;font:800 28px/1 var(--hd);color:var(--navy)}
+.fact span{font-size:13px;color:var(--mut)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text]{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:12px;font:500 17px var(--bd);color:var(--ink);background:#fff}
+input[type=text]:focus{outline:none;border-color:var(--navy2);box-shadow:0 0 0 4px rgba(18,63,140,.12)}
+.err{color:var(--red);font-size:14px;font-weight:600;min-height:20px;margin-top:6px}
+.btn{border:0;border-radius:12px;padding:13px 22px;font-weight:700;font-size:16px;background:var(--navy);color:#fff;transition:transform .1s,background .2s}
+.btn:hover{background:var(--navy2)} .btn:active{transform:scale(.98)}
+.btn.g{background:var(--green)} .btn.g:hover{background:#0e8a43}
+.btn.o{background:#fff;color:var(--navy);border:2px solid var(--line)} .btn.o:hover{border-color:var(--navy2);background:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.rules{margin:14px 0 0;padding-left:20px;color:var(--mut);font-size:15px}
+
+/* ---------- questão ---------- */
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.qn{font:800 20px/1 var(--hd);background:var(--navy);color:#fff;border-radius:10px;padding:8px 12px;letter-spacing:.5px}
+.chip{font:700 12px/1 var(--bd);text-transform:uppercase;letter-spacing:.8px;color:var(--green);background:var(--green2);border-radius:99px;padding:7px 12px}
+.ctx{background:#f7f9fd;border-left:5px solid var(--navy2);border-radius:0 12px 12px 0;padding:12px 14px;margin:0 0 14px;font-size:16.5px}
+.ill{background:linear-gradient(180deg,#f4f8ff,#eaf1fb);border:1px solid var(--line);border-radius:14px;margin:0 0 16px;overflow:hidden}
+.ill svg{display:block;width:100%;height:auto}
+.ask{font-weight:700;font-size:18.5px;margin:0 0 12px;color:var(--navy)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);font-size:16.5px;transition:border-color .15s,background .15s,transform .1s}
+.opt:hover{border-color:#9db7e3}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 16px var(--hd);background:var(--blue2);color:var(--navy)}
+.opt.sel{border-color:var(--navy2);background:var(--blue2)}
+.opt.sel .k{background:var(--navy);color:#fff}
+.opt code,.ctx code,.exp code{font:600 .92em var(--mono);background:#e9eef7;border-radius:6px;padding:1px 6px}
+.nav{display:flex;gap:10px;margin-top:18px;align-items:center}
+.nav .sp{flex:1}
+.map{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;justify-content:center}
+.map button{width:34px;height:34px;border-radius:9px;border:2px solid var(--line);background:#fff;font:700 14px var(--bd);color:var(--mut)}
+.map button.ok{background:var(--green2);border-color:#9bdcb6;color:#0b7a3b}
+.map button.cur{border-color:var(--navy);color:var(--navy);box-shadow:0 0 0 3px rgba(11,47,107,.15)}
+
+/* ---------- modal ---------- */
+.ov{position:fixed;inset:0;background:rgba(10,25,55,.55);display:grid;place-items:center;padding:16px;z-index:20}
+.ov .card{max-width:440px;width:100%}
+.ov h3{font:800 26px/1.1 var(--hd);color:var(--navy);text-transform:uppercase;margin:0 0 8px}
+
+/* ---------- resultado ---------- */
+.res{display:grid;grid-template-columns:200px 1fr;gap:22px;align-items:center}
+.ring{position:relative;width:200px;height:200px}
+.ring svg{transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .v b{font:800 58px/1 var(--hd);color:var(--navy)}
+.ring .v span{font-size:14px;color:var(--mut);font-weight:600}
+.send{border-radius:14px;padding:12px 14px;margin-top:14px;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.send.w{background:var(--blue2);color:var(--navy)} .send.ok{background:var(--green2);color:#0b7a3b} .send.no{background:var(--red2);color:#a61e1e}
+.spin{width:18px;height:18px;border:3px solid #b9cdea;border-top-color:var(--navy);border-radius:50%;animation:rot .8s linear infinite}
+.rev{margin-top:18px;display:grid;gap:10px}
+.rv{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;border-left:6px solid var(--green)}
+.rv.x{border-left-color:var(--red)}
+.rv h4{margin:0 0 6px;font-size:16px}
+.rv p{margin:4px 0;font-size:15px}
+.tag{display:inline-block;font:700 12px var(--bd);border-radius:99px;padding:3px 10px;margin-right:6px}
+.tag.c{background:var(--green2);color:#0b7a3b} .tag.e{background:var(--red2);color:#a61e1e}
+.exp{color:var(--mut)}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:18px}
+
+/* ---------- terminal ---------- */
+.term{background:#0d1626;color:#d7e3f7;font:400 14px/1.55 var(--mono);padding:0 0 12px;min-height:150px}
+.term .tb{background:#1b2740;padding:7px 12px;display:flex;gap:6px;align-items:center;color:#8fa3c4;font-size:12px;margin-bottom:10px}
+.term .tb i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.term .tb i:nth-child(2){background:#febc2e}.term .tb i:nth-child(3){background:#28c840;margin-right:8px}
+.term .ln{padding:0 14px;white-space:pre-wrap;word-break:break-word;opacity:0;animation:show .01s forwards}
+.term .c{color:#fff;font-weight:600}.term .g{color:#5fe08f}.term .r{color:#ff8787}.term .y{color:#ffd43b}.term .d{color:#7f93b5}
+.tcur{display:inline-block;width:8px;height:15px;background:#d7e3f7;vertical-align:-2px;animation:blink 1s steps(2) infinite}
+
+/* ---------- animações das ilustrações ---------- */
+@keyframes show{to{opacity:1}}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes blink{50%{opacity:.1}}
+@keyframes dash{to{stroke-dashoffset:-28}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes seq{0%,11%{opacity:1}12.5%,100%{opacity:.12}}
+@keyframes wave{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1);opacity:0}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes arrow{0%,8%{opacity:0;stroke-dashoffset:300}22%,88%{opacity:1;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:0}}
+@keyframes lbl{0%,14%{opacity:0}26%,88%{opacity:1}100%{opacity:0}}
+@keyframes slide{0%,100%{transform:translateX(0)}50%{transform:translateX(330px)}}
+@keyframes fade{0%,100%{opacity:.25}50%{opacity:.75}}
+@keyframes light{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(var(--d,150px));opacity:0}}
+.flow{stroke-dasharray:8 6;animation:dash 1s linear infinite}
+.bl{animation:blink 1s steps(2) infinite}
+.pu{transform-box:fill-box;transform-origin:center;animation:pulse 1.2s ease-in-out infinite}
+.wv{transform-box:fill-box;transform-origin:center;animation:wave 2.4s ease-out infinite}
+.gr{transform-box:fill-box;transform-origin:bottom;animation:grow .5s ease-out both}
+.ndl{transform-box:view-box;transition:none}
+svg text{font-family:var(--bd)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+@media (max-width:640px){
+  h2{font-size:28px}.card{padding:16px}.grid3{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .res{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .top small{display:none}.term{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff"/><path d="M9 17a15 15 0 0 1 22 0M13 21a10 10 0 0 1 14 0M17 25a5 5 0 0 1 6 0" fill="none" stroke="#0b2f6b" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="29" r="2.4" fill="#12a150"/></svg>
+    <div><h1>Simulado · Diagnóstico de Redes</h1><small>Redes de Computadores — Guia de Diagnóstico Rápido</small></div>
+    <span class="sp"></span>
+    <span class="pill hide" id="pillQ">0/20</span>
+    <span class="pill hide" id="pillT">00:00</span>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+</header>
+
+<main class="wrap">
+
+  <!-- INÍCIO -->
+  <section class="card" id="scStart">
+    <h2>Você é o técnico de plantão</h2>
+    <p class="lead">Hoje você acompanha a equipe de suporte da <b>PiauíNet Fibra</b>, um provedor de internet fictício. Em cada chamado, observe a ilustração, analise os sintomas e escolha o diagnóstico correto.</p>
+    <div class="grid3">
+      <div class="fact"><b>20</b><span>questões</span></div>
+      <div class="fact"><b>0,5</b><span>ponto cada</span></div>
+      <div class="fact"><b>10,0</b><span>nota máxima</span></div>
+    </div>
+    <label for="inNome">Nome completo do(a) aluno(a)</label>
+    <input type="text" id="inNome" autocomplete="name" placeholder="Ex.: Maria Clara de Sousa Lima" maxlength="80">
+    <label for="inTurma">Turma</label>
+    <input type="text" id="inTurma" placeholder="Ex.: 2ª série — Informática" maxlength="40">
+    <div class="err" id="errStart"></div>
+    <button class="btn g" id="btStart">Iniciar simulado</button>
+    <ul class="rules">
+      <li>Você pode voltar e trocar respostas antes de finalizar.</li>
+      <li>Ao finalizar, o resultado é enviado automaticamente ao professor.</li>
+      <li>O gabarito comentado aparece depois do envio.</li>
+    </ul>
+  </section>
+
+  <!-- QUESTÃO -->
+  <section class="card hide" id="scQuiz">
+    <div class="qhead"><span class="qn" id="qn"></span><span class="chip" id="qchip"></span></div>
+    <p class="ctx" id="qctx"></p>
+    <div class="ill" id="qill"></div>
+    <p class="ask" id="qask"></p>
+    <div class="opts" id="qopts"></div>
+    <div class="nav">
+      <button class="btn o" id="btPrev">← Anterior</button>
+      <span class="sp"></span>
+      <button class="btn" id="btNext">Próxima →</button>
+      <button class="btn g hide" id="btEnd">Finalizar</button>
+    </div>
+    <div class="map" id="qmap"></div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section class="hide" id="scRes">
+    <div class="card">
+      <div class="res">
+        <div class="ring">
+          <svg viewBox="0 0 200 200" width="200" height="200"><circle cx="100" cy="100" r="86" fill="none" stroke="#e3eaf5" stroke-width="16"/><circle id="ringArc" cx="100" cy="100" r="86" fill="none" stroke="#12a150" stroke-width="16" stroke-linecap="round" stroke-dasharray="540.4" stroke-dashoffset="540.4" style="transition:stroke-dashoffset 1.4s ease-out"/></svg>
+          <div class="v"><b id="rNota">0,0</b><span>nota (0 a 10)</span></div>
+        </div>
+        <div>
+          <h2 id="rTit">Resultado</h2>
+          <p class="lead" id="rSub"></p>
+          <div class="grid3" style="margin:0">
+            <div class="fact"><b id="rAc">0</b><span>acertos de 20</span></div>
+            <div class="fact"><b id="rEr">0</b><span>erros</span></div>
+            <div class="fact"><b id="rTp">00:00</b><span>tempo</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="send w" id="sendBox"><span class="spin"></span><span>Enviando resultado ao professor…</span></div>
+    </div>
+    <h2 style="margin:22px 4px 0;font-size:26px">Gabarito comentado</h2>
+    <div class="rev" id="rev"></div>
+  </section>
+</main>
+
+<div class="ov hide" id="ov">
+  <div class="card">
+    <h3>Finalizar simulado?</h3>
+    <p id="ovMsg"></p>
+    <div class="nav"><button class="btn o" id="ovNo">Voltar</button><span class="sp"></span><button class="btn g" id="ovYes">Finalizar e enviar</button></div>
+  </div>
+</div>
+
+<footer>Baseado no “Guia de Diagnóstico Rápido para Redes e Internet” · Redes de Computadores</footer>
+
+<script>
+/* ============================ CONFIGURAÇÃO ============================ */
+const EMAIL_PROFESSOR = "emab.eja.tech@gmail.com";
+const ENDPOINT = "https://formsubmit.co/ajax/" + EMAIL_PROFESSOR;
+const PONTO = 0.5;
+const KEY = "simulado-diag-redes-v1";
+
+/* ============================ ILUSTRAÇÕES ============================ */
+const C = {navy:"#0b2f6b", blue:"#1c7ed6", green:"#12a150", red:"#e03131", amber:"#f59f00", gray:"#9aa9c0", ink:"#16233b"};
+const svg = (inner, h=230) => `<svg viewBox="0 0 640 ${h}" role="img" aria-label="Ilustração animada do cenário">${inner}</svg>`;
+const txt = (x,y,s,o={}) => `<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-size="${o.z||13}" font-weight="${o.w||600}" fill="${o.f||C.ink}" ${o.x||""}>${s}</text>`;
+const pc = (x,y,l,sub) => `<g><rect x="${x-28}" y="${y-22}" width="56" height="38" rx="5" fill="#fff" stroke="${C.navy}" stroke-width="3"/><rect x="${x-21}" y="${y-16}" width="42" height="26" rx="2" fill="#dbe8fb"/><rect x="${x-6}" y="${y+16}" width="12" height="7" fill="${C.navy}"/><rect x="${x-18}" y="${y+23}" width="36" height="5" rx="2" fill="${C.navy}"/>${l?txt(x,y+46,l):""}${sub?txt(x,y+62,sub,{z:12,w:700,f:C.blue}):""}</g>`;
+const rot = (x,y,l,sub) => `<g><path d="M${x-18} ${y-8}v-22M${x+18} ${y-8}v-22" stroke="${C.navy}" stroke-width="3" stroke-linecap="round"/><rect x="${x-34}" y="${y-8}" width="68" height="22" rx="6" fill="${C.navy}"/><circle cx="${x-20}" cy="${y+3}" r="3" fill="#5fe08f" class="bl"/><circle cx="${x-8}" cy="${y+3}" r="3" fill="#5fe08f"/><circle cx="${x+4}" cy="${y+3}" r="3" fill="#ffd43b" class="bl" style="animation-delay:.3s"/>${l?txt(x,y+46,l):""}${sub?txt(x,y+62,sub,{z:12,w:700,f:C.blue}):""}</g>`;
+const swi = (x,y,l) => `<g><rect x="${x-36}" y="${y-9}" width="72" height="22" rx="4" fill="#33415c"/>${[0,1,2,3,4].map(i=>`<rect x="${x-29+i*12}" y="${y-3}" width="8" height="8" rx="1" fill="#0d1626"/><circle cx="${x-25+i*12}" cy="${y+9}" r="1.6" fill="#5fe08f" class="bl" style="animation-delay:${i*.17}s"/>`).join("")}${l?txt(x,y+46,l):""}</g>`;
+const net = (x,y,l,sub) => `<g><circle cx="${x}" cy="${y}" r="26" fill="#fff" stroke="${C.blue}" stroke-width="3"/><ellipse cx="${x}" cy="${y}" rx="11" ry="26" fill="none" stroke="${C.blue}" stroke-width="2"/><path d="M${x-26} ${y}h52M${x-22} ${y-12}h44M${x-22} ${y+12}h44" stroke="${C.blue}" stroke-width="2"/>${l?txt(x,y+46,l):""}${sub?txt(x,y+62,sub,{z:12,w:700,f:C.blue}):""}</g>`;
+const link = (x1,x2,y,ok=true) => ok
+  ? `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${C.green}" stroke-width="4" class="flow"/>`
+  : `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${C.gray}" stroke-width="4" stroke-dasharray="4 7"/><g class="pu"><circle cx="${(x1+x2)/2}" cy="${y}" r="15" fill="${C.red}"/><path d="M${(x1+x2)/2-6} ${y-6}l12 12m0-12l-12 12" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g>`;
+const warn = (x,y) => `<g class="pu"><path d="M${x} ${y-22}l24 42h-48z" fill="${C.amber}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><rect x="${x-2.5}" y="${y-8}" width="5" height="14" rx="2" fill="#fff"/><circle cx="${x}" cy="${y+12}" r="3" fill="#fff"/></g>`;
+
+function term(title, lines){
+  let d = 0;
+  return `<div class="term"><div class="tb"><i></i><i></i><i></i>${title}</div>` +
+    lines.map(([cls,t,wait]) => { d += (wait ?? .45); return `<div class="ln ${cls}" style="animation-delay:${d.toFixed(2)}s">${t || "&nbsp;"}</div>`; }).join("") +
+    `<div class="ln" style="animation-delay:${(d+.5).toFixed(2)}s">C:\\&gt; <span class="tcur"></span></div></div>`;
+}
+
+const ILL = {
+  etapas(){ // 6 etapas acendendo em sequência
+    let s = `<line x1="70" y1="100" x2="570" y2="100" stroke="${C.gray}" stroke-width="4" stroke-dasharray="4 7"/>`;
+    for(let i=0;i<6;i++){ const x=70+i*100;
+      s += `<circle cx="${x}" cy="100" r="30" fill="#fff" stroke="${C.navy}" stroke-width="3"/>
+            <circle cx="${x}" cy="100" r="30" fill="${C.green}" style="animation:seq 6s linear infinite;animation-delay:${i}s;opacity:.12"/>
+            ${txt(x,108,"?",{z:26,w:800,f:C.navy})}${txt(x,156,(i+1)+"ª etapa",{z:13})}`; }
+    s += txt(320,36,"Do mais simples ao mais específico — uma etapa por vez",{z:15,w:700,f:C.navy});
+    s += txt(70,196,"INÍCIO",{z:12,w:800,f:C.green}) + txt(570,196,"FIM",{z:12,w:800,f:C.green});
+    return svg(s);
+  },
+  topo(o){ // PC — switch — roteador — internet
+    const y=90; let s="";
+    s += link(98,174,y,o.b!==1) + link(266,326,y,o.b!==2) + link(404,524,y,o.b!==3);
+    s += pc(60,y,o.l?.[0]??"PC",o.s?.[0]) + swi(220,y,o.printer?null:(o.l?.[1]??"Switch"))+(o.printer?txt(220,y-22,"Switch"):"") + rot(365,y,o.l?.[2]??"Roteador",o.s?.[2]) + net(560,y,o.l?.[3]??"Internet",o.s?.[3]);
+    if(o.printer){ s += `<line x1="220" y1="103" x2="220" y2="168" stroke="${C.green}" stroke-width="4" class="flow"/><g><rect x="192" y="170" width="56" height="26" rx="5" fill="#fff" stroke="${C.navy}" stroke-width="3"/><rect x="202" y="160" width="36" height="12" fill="#dbe8fb" stroke="${C.navy}" stroke-width="2"/><circle cx="238" cy="183" r="3" fill="${C.green}" class="bl"/>${txt(290,188,"Impressora ✔",{z:13,a:"start",f:C.green,w:700})}</g>`; }
+    if(o.note) s += txt(320,222,o.note,{z:13,w:700,f:C.navy});
+    return svg(s);
+  },
+  ont(o){ // LEDs da ONT; o.los / o.pon: "on" | "off" | "blink" | "red"
+    const led=(x,l,st)=>{ const col=st==="red"?C.red:st==="off"?"#c9d3e3":C.green; const cls=(st==="blink"||st==="red")?' class="bl"':"";
+      return `<circle cx="${x}" cy="118" r="11" fill="#eef2f8"/><circle cx="${x}" cy="118" r="8" fill="${col}"${cls}/>${st==="red"?`<circle cx="${x}" cy="118" r="16" fill="none" stroke="${C.red}" stroke-width="2" class="wv"/>`:""}${txt(x,146,l,{z:12,w:800,f:C.navy})}`; };
+    let s = `<rect x="300" y="78" width="280" height="88" rx="16" fill="#fff" stroke="${C.navy}" stroke-width="3"/>${txt(440,70,"ONT do cliente",{z:14,w:700,f:C.navy})}`;
+    s += led(345,"POWER","on")+led(408,"PON",o.pon)+led(471,"LOS",o.los)+led(534,"LAN","on");
+    s += `<rect x="40" y="92" width="74" height="60" rx="8" fill="${C.navy}"/>${txt(77,118,"OLT",{z:15,w:800,f:"#fff"})}${txt(77,136,"provedor",{z:11,f:"#cfe0fb"})}`;
+    if(o.cut){
+      s += `<path d="M114 122h72" stroke="${C.amber}" stroke-width="5"/><path d="M228 122h72" stroke="${C.gray}" stroke-width="5" stroke-dasharray="4 7"/>
+            <g class="pu"><path d="M190 104l12 14-10 6 12 16" fill="none" stroke="${C.red}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+            <circle cx="120" cy="122" r="6" fill="#ffe066" style="--d:62px;animation:light 1.6s linear infinite"/>${txt(207,170,"fibra óptica",{z:12,f:C.red,w:700})}`;
+    } else {
+      s += `<path d="M114 122h186" stroke="${C.amber}" stroke-width="5"/>
+            <circle cx="120" cy="122" r="6" fill="#ffe066" style="--d:176px;animation:light 1.8s linear infinite"/>
+            <circle cx="294" cy="122" r="6" fill="#9af0b9" style="--d:-176px;animation:light 1.8s linear infinite;animation-delay:.9s"/>
+            ${txt(207,104,"fibra óptica",{z:12,f:C.navy})}${txt(207,150,"registrando…",{z:12,f:C.blue,w:700,x:'class="bl"'})}`;
+    }
+    return svg(s);
+  },
+  tester(){ // LED 3 não acende na remota
+    const unit=(x,t,skip)=>{ let u=`<rect x="${x}" y="24" width="150" height="190" rx="14" fill="#1f2b44"/><rect x="${x+12}" y="34" width="126" height="22" rx="5" fill="#0d1626"/>${txt(x+75,50,t,{z:12,w:800,f:"#cfe0fb"})}`;
+      for(let i=0;i<8;i++){ const yy=74+i*17; const on=i!==skip;
+        u+=`${txt(x+50,yy+5,i+1,{z:12,w:700,f:"#8fa3c4"})}<circle cx="${x+84}" cy="${yy}" r="6.5" fill="#33415c"/>${on?`<circle cx="${x+84}" cy="${yy}" r="6.5" fill="#5fe08f" style="animation:seq 4.8s linear infinite;animation-delay:${i*.6}s;opacity:.12"/>`:""}`; }
+      return u; };
+    let s = unit(90,"PRINCIPAL",-1)+unit(400,"REMOTA",2);
+    s += `<path d="M240 120c50-40 110-40 160 0" fill="none" stroke="${C.blue}" stroke-width="7" stroke-linecap="round"/><path d="M240 120c50-40 110-40 160 0" fill="none" stroke="#bfe0ff" stroke-width="2.5" class="flow"/>${txt(320,78,"cabo em teste",{z:12,f:C.navy})}`;
+    s += `<g class="pu"><circle cx="528" cy="108" r="13" fill="none" stroke="${C.red}" stroke-width="3"/></g>${txt(565,113,"3",{z:15,w:800,f:C.red})}`;
+    return svg(s,236);
+  },
+  wires(){ // T568B com pinos 1 e 2 ocultos
+    const cols=[null,null,["#fff",C.green],[C.blue],["#fff",C.blue],[C.green],["#fff","#8d5524"],["#8d5524"]];
+    let s = `<rect x="150" y="96" width="340" height="110" rx="12" fill="#e9f1fc" stroke="${C.navy}" stroke-width="3"/><rect x="270" y="196" width="100" height="26" rx="5" fill="#cddbf0" stroke="${C.navy}" stroke-width="3"/>${txt(320,16,"Conector RJ45 — padrão T568B",{z:14,w:800,f:C.navy})}`;
+    cols.forEach((c,i)=>{ const x=179+i*40;
+      if(!c){ s+=`<g class="bl" style="animation-duration:1.4s"><rect x="${x-11}" y="40" width="22" height="130" rx="6" fill="#c9d3e3" stroke="${C.navy}" stroke-width="2" stroke-dasharray="5 4"/>${txt(x,112,"?",{z:22,w:800,f:C.navy})}</g>`; }
+      else { s+=`<rect x="${x-11}" y="40" width="22" height="130" rx="6" fill="${c[0]}" stroke="${c[1]||c[0]}" stroke-width="2.5"/>${c[1]?`<line x1="${x}" y1="46" x2="${x}" y2="166" stroke="${c[1]}" stroke-width="8" stroke-dasharray="12 10"/>`:""}`; }
+      s+=`<rect x="${x-7}" y="176" width="14" height="14" rx="2" fill="#ffd43b"/>${txt(x,36,i+1,{z:13,w:800,f:C.navy})}`; });
+    return svg(s,232);
+  },
+  gauge(list){ // [{v:0..1, label, big, col}]
+    const one=(cx,g,i)=>{ const ang=-90+180*g.v;
+      return `<path d="M${cx-90} 150a90 90 0 0 1 180 0" fill="none" stroke="#dbe5f3" stroke-width="18" stroke-linecap="round"/>
+        <path d="M${cx-90} 150a90 90 0 0 1 180 0" fill="none" stroke="${g.col}" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="${g.v*100} 100"/>
+        <g style="transform-origin:${cx}px 150px;animation:nd${i} 3.2s ease-in-out infinite"><line x1="${cx}" y1="150" x2="${cx}" y2="78" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/></g><circle cx="${cx}" cy="150" r="9" fill="${C.ink}"/>
+        <style>@keyframes nd${i}{0%{transform:rotate(-90deg)}35%{transform:rotate(${ang+6}deg)}45%,90%{transform:rotate(${ang}deg)}60%{transform:rotate(${ang-3}deg)}75%{transform:rotate(${ang+2}deg)}100%{transform:rotate(-90deg)}}</style>
+        ${txt(cx,186,g.big,{z:24,w:800,f:g.col})}${txt(cx,208,g.label,{z:13,f:C.navy})}`; };
+    const xs = list.length===1?[320]:[170,470];
+    return svg(list.map((g,i)=>one(xs[i],g,i)).join("")+(list.length===2?txt(320,120,"×",{z:30,w:800,f:C.gray}):""),222);
+  },
+  dora(){ // 4 mensagens DHCP sem os nomes
+    let s = pc(80,105,"Cliente","sem IP") + rot(560,105,"Servidor DHCP");
+    const ys=[52,88,124,160];
+    ys.forEach((y,i)=>{ const ltr=i%2===0; const x1=ltr?130:510, x2=ltr?510:130; const col=ltr?C.blue:C.green;
+      s+=`<g style="animation:lbl 8s linear infinite;animation-delay:${i*1.4}s;opacity:0"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${col}" stroke-width="4"/><path d="M${x2} ${y}l${ltr?-12:12} -7v14z" fill="${col}"/><rect x="290" y="${y-13}" width="60" height="26" rx="13" fill="${col}"/>${txt(320,y+5,(i+1)+"ª  ?",{z:14,w:800,f:"#fff"})}</g>`; });
+    s+=txt(320,214,"4 mensagens trocadas até o cliente receber o IP",{z:13,w:700,f:C.navy});
+    return svg(s);
+  },
+  conflito(){
+    let s = link(118,280,90)+link(360,522,90);
+    s += pc(80,90,"Notebook","192.168.1.50")+swi(320,90,"Switch")+`<g><rect x="532" y="72" width="60" height="34" rx="6" fill="#fff" stroke="${C.navy}" stroke-width="3"/><rect x="544" y="60" width="36" height="14" fill="#dbe8fb" stroke="${C.navy}" stroke-width="2"/>${txt(562,136,"Impressora")}${txt(562,152,"192.168.1.50",{z:12,w:700,f:C.blue})}</g>`;
+    s += warn(320,34);
+    s += `<rect x="20" y="170" width="120" height="6" rx="3" fill="${C.red}" class="bl"/><rect x="502" y="170" width="120" height="6" rx="3" fill="${C.red}" class="bl" style="animation-delay:.5s"/>`;
+    s += txt(320,212,"conexão cai e volta · “dispositivo some da rede”",{z:13,w:700,f:C.red});
+    return svg(s);
+  },
+  canais(){
+    const X=c=>60+(c-1)*40; let s=`<line x1="40" y1="170" x2="600" y2="170" stroke="${C.navy}" stroke-width="3"/>`;
+    for(let c=1;c<=13;c++) s+=`<line x1="${X(c)}" y1="166" x2="${X(c)}" y2="176" stroke="${C.navy}" stroke-width="2"/>${txt(X(c),194,c,{z:13,w:700,f:C.navy})}`;
+    const viz=[[2,C.red],[3,C.amber],[4,"#ae3ec9"],[8,C.blue],[9,C.red],[10,C.amber],[5,"#ae3ec9"]];
+    viz.forEach(([c,col],i)=>{ s+=`<path d="M${X(c)-80} 170a80 ${86+ (i%3)*14} 0 0 1 160 0" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-width="2.5" style="animation:fade ${2+i*.35}s ease-in-out infinite"/>`; });
+    s+=`<g style="animation:slide 7s ease-in-out infinite"><path d="M70 170a80 110 0 0 1 160 0" fill="${C.green}" fill-opacity=".2" stroke="${C.green}" stroke-width="3.5"/>${txt(150,84,"minha rede ?",{z:13,w:800,f:C.green})}</g>`;
+    s+=txt(320,24,"Faixa de 2,4 GHz — redes dos vizinhos se sobrepondo",{z:15,w:800,f:C.navy})+txt(320,218,"canais",{z:12,f:C.navy});
+    return svg(s);
+  },
+  paredes(){
+    let s = rot(80,120,"Roteador");
+    [0,.8,1.6].forEach(d=>{ s+=`<circle cx="80" cy="115" r="210" fill="none" stroke="${C.blue}" stroke-width="4" class="wv" style="animation-delay:${d}s"/>`; });
+    const wall=x=>{ let w=`<rect x="${x}" y="20" width="26" height="190" fill="#c97a4a"/>`; for(let r=0;r<8;r++) w+=`<line x1="${x}" y1="${20+r*24}" x2="${x+26}" y2="${20+r*24}" stroke="#fff" stroke-width="2"/><line x1="${x+(r%2?8:18)}" y1="${20+r*24}" x2="${x+(r%2?8:18)}" y2="${44+r*24}" stroke="#fff" stroke-width="2"/>`; return w; };
+    s += wall(260)+wall(410);
+    s += `<rect x="530" y="70" width="52" height="96" rx="9" fill="#fff" stroke="${C.navy}" stroke-width="3"/>`;
+    [0,1,2,3].forEach(i=>{ s+=`<rect x="${541+i*8.5}" y="${128-i*9}" width="6" height="${12+i*9}" rx="1.5" fill="${i===0?C.red:"#d5deeb"}" ${i===0?'class="bl"':""}/>`; });
+    s += txt(556,190,"quarto dos fundos",{z:12})+txt(556,206,"sinal fraco",{z:12,w:700,f:C.red})+txt(175,30,"sala",{z:12})+txt(350,30,"corredor",{z:12});
+    return svg(s);
+  },
+  barras(vals){ // tempos de ping em ms
+    const max=Math.max(...vals); let s=`<line x1="50" y1="180" x2="600" y2="180" stroke="${C.navy}" stroke-width="3"/>`;
+    vals.forEach((v,i)=>{ const h=v/max*130, x=70+i*54, col=v>60?C.red:C.green;
+      s+=`<rect x="${x}" y="${180-h}" width="34" height="${h}" rx="5" fill="${col}" class="gr" style="animation-delay:${i*.35}s"/>${txt(x+17,174-h,v+" ms",{z:12,w:700,f:col,x:`style="opacity:0;animation:show .2s forwards;animation-delay:${i*.35+.4}s"`})}`; });
+    s+=txt(320,24,"ping contínuo — tempo de cada resposta",{z:15,w:800,f:C.navy})+txt(320,206,"0 pacotes perdidos",{z:13,w:700,f:C.navy});
+    return svg(s,220);
+  }
+};
+
+/* ============================ QUESTÕES ============================ */
+/* A alternativa correta é sempre a primeira da lista; a ordem é embaralhada para cada aluno. */
+const Q = [
+ {t:"Método de diagnóstico",
+  c:"É o primeiro dia de Larissa como estagiária no suporte da PiauíNet. Um cliente liga dizendo apenas: “Nada funciona aqui!”. Seu Raimundo, o técnico mais experiente, orienta: “Não saia trocando tudo. Siga a ordem lógica, do mais simples ao mais específico.”",
+  q:"Seguindo o guia, por onde Larissa deve começar o diagnóstico e o que deve ficar por último?",
+  o:["Começar pela parte física (energia, cabos, LEDs e portas) e deixar a aplicação ou o site por último",
+     "Começar pelo aplicativo ou site que falhou e deixar os cabos e a energia por último",
+     "Começar trocando o DNS e, se não resolver, trocar várias configurações ao mesmo tempo",
+     "Começar reiniciando todos os equipamentos e concluir que o defeito é do provedor"],
+  e:"A sequência é físico → IP → gateway → DNS/internet → aplicação. Pular a camada física e trocar várias coisas ao mesmo tempo são os erros mais comuns.",
+  i:()=>ILL.etapas()},
+
+ {t:"Sem rede × sem internet",
+  c:"No laboratório de informática da escola, os computadores imprimem normalmente na impressora de rede e abrem a pasta compartilhada do professor. Porém, nenhum site carrega em nenhuma máquina.",
+  q:"Como esse problema deve ser classificado?",
+  o:["Sem internet: a rede local funciona, mas não há saída para a internet",
+     "Sem rede local: os dispositivos não conseguem se comunicar entre si",
+     "Problema restrito a um único aplicativo ou site",
+     "Conflito de endereço IP entre os computadores do laboratório"],
+  e:"Se os dispositivos se enxergam na LAN (impressora, pastas), a rede local está boa. A falha está do roteador para fora: link, provedor, gateway ou DNS.",
+  i:()=>ILL.topo({b:3,printer:true,l:["PCs do lab","Switch","Roteador","Internet"]})},
+
+ {t:"LEDs · fibra óptica",
+  c:"Dona Francisca liga para o suporte: “Meu filho arrastou o móvel da sala e a internet parou. Agora tem uma luzinha vermelha acesa no aparelho da fibra, escrito LOS.”",
+  q:"O que o LED LOS vermelho indica e o que verificar primeiro?",
+  o:["Perda ou ausência de sinal óptico — verificar conector, dobras ou rompimento da fibra",
+     "Senha do Wi-Fi incorreta — redigitar a senha nos aparelhos",
+     "Servidor DNS fora do ar — trocar o DNS para 8.8.8.8",
+     "Excesso de dispositivos no Wi-Fi — desconectar alguns aparelhos"],
+  e:"LOS (Loss of Signal) vermelho significa que a luz não está chegando à ONT: fibra desconectada, muito dobrada, rompida ou conector sujo. Nunca olhe diretamente para a ponta da fibra.",
+  i:()=>ILL.ont({pon:"off",los:"red",cut:true})},
+
+ {t:"LEDs · fibra óptica",
+  c:"Depois de uma queda de energia no bairro, a ONT de um cliente religou. O LED LOS está apagado, mas o LED PON fica piscando há alguns minutos, sem ficar fixo.",
+  q:"O que o LED PON piscando indica?",
+  o:["A ONT está tentando se registrar na rede do provedor (OLT)",
+     "A ONT está conectada e registrada, funcionando normalmente",
+     "A ONT está sem energia elétrica",
+     "O cabo de rede da porta LAN está desconectado"],
+  e:"PON verde fixo = conectada e registrada; apagado = sem sinal ou sem registro; piscando = tentando registrar na OLT. Aguarde alguns minutos antes de concluir que há defeito.",
+  i:()=>ILL.ont({pon:"blink",los:"off"})},
+
+ {t:"Endereçamento IP",
+  c:"Na secretaria da escola, um computador ligado por cabo não navega. Larissa abre o Prompt de Comando e executa <code>ipconfig</code>. Veja o resultado.",
+  q:"O que o endereço 169.254.x.x revela?",
+  o:["O computador não recebeu resposta do servidor DHCP e atribuiu a si mesmo um endereço automático (APIPA)",
+     "O computador recebeu um IP público diretamente do provedor",
+     "É o endereço padrão de fábrica do roteador",
+     "O servidor DNS traduziu o nome do site para o endereço errado"],
+  e:"169.254.x.x é o APIPA: o dispositivo pediu IP e ninguém respondeu. Sem IP válido, não há gateway nem DNS. Verifique cabo, DHCP do roteador e tente ipconfig /release e /renew.",
+  i:()=>term("Prompt de Comando",[["c","C:\\&gt; ipconfig",.3],["d","",.5],["d","Adaptador Ethernet:"],["y","   Endereço IPv4 . . . . . : 169.254.37.12"],["","   Máscara de Sub-rede . . : 255.255.0.0"],["r","   Gateway Padrão. . . . . :"],["d",""]])},
+
+ {t:"DHCP",
+  c:"Na aula prática, o professor liga um notebook novo à rede. Em segundos ele recebe IP, máscara, gateway e DNS automaticamente. Isso acontece por uma troca de quatro mensagens entre o cliente e o servidor DHCP.",
+  q:"Qual é a ordem correta dessas quatro etapas?",
+  o:["Discover → Offer → Request → Ack",
+     "Offer → Discover → Ack → Request",
+     "Request → Ack → Discover → Offer",
+     "Discover → Request → Offer → Ack"],
+  e:"É o processo DORA: o cliente procura (Discover), o servidor oferece um IP (Offer), o cliente solicita o IP oferecido (Request) e o servidor confirma e reserva (Ack).",
+  i:()=>ILL.dora()},
+
+ {t:"Gateway",
+  c:"Um computador da biblioteca tem IP válido (192.168.1.50) e o LED da placa de rede está aceso, mas não navega. Larissa testa o gateway com <code>ping 192.168.1.1</code>.",
+  q:"Com esse resultado, onde está o problema mais provável?",
+  o:["Na rede local, entre o computador e o roteador (gateway)",
+     "No servidor DNS do provedor",
+     "No site que o usuário está tentando acessar",
+     "No backbone da operadora, fora da cidade"],
+  e:"O gateway é a porta de saída da LAN. Se ele não responde ao ping, o tráfego nem sai da rede local: verifique cabo, switch, VLAN, Wi-Fi ou o próprio roteador antes de pensar em DNS ou provedor.",
+  i:()=>term("Prompt de Comando",[["c","C:\\&gt; ping 192.168.1.1",.3],["d","",.5],["d","Disparando 192.168.1.1 com 32 bytes de dados:"],["r","Esgotado o tempo limite do pedido.",.8],["r","Esgotado o tempo limite do pedido.",.8],["r","Esgotado o tempo limite do pedido.",.8],["r","Esgotado o tempo limite do pedido.",.8],["y","Pacotes: Enviados = 4, Recebidos = 0, Perdidos = 4 (100% de perda)"]])},
+
+ {t:"DNS",
+  c:"Em uma lan house, o atendente reclama que “a internet caiu”. Seu Raimundo faz dois testes de ping, um por IP e outro por nome.",
+  q:"Qual é a causa mais provável da falha?",
+  o:["Falha na resolução de nomes (DNS)",
+     "Cabo de rede rompido",
+     "Gateway configurado errado",
+     "Ausência de sinal óptico na ONT"],
+  e:"Se o ping por IP (8.8.8.8) responde, há internet. Se o nome não resolve, o DNS é o suspeito: teste nslookup, troque para 8.8.8.8 ou 1.1.1.1 e limpe o cache DNS.",
+  i:()=>term("Prompt de Comando",[["c","C:\\&gt; ping 8.8.8.8",.3],["g","Resposta de 8.8.8.8: bytes=32 tempo=18ms TTL=117",.6],["g","Resposta de 8.8.8.8: bytes=32 tempo=17ms TTL=117"],["d","",.4],["c","C:\\&gt; ping google.com",.6],["r","A solicitação ping não pôde encontrar o host google.com.",.8],["r","Verifique o nome e tente novamente."]])},
+
+ {t:"Teste progressivo com ping",
+  c:"No teste progressivo com ping, o técnico começa do mais próximo e vai para o mais distante. O primeiro comando da sequência é <code>ping 127.0.0.1</code> (localhost).",
+  q:"O que esse primeiro teste valida?",
+  o:["A pilha TCP/IP do próprio computador",
+     "A conexão com o gateway da rede local",
+     "A saída para a internet por um IP externo",
+     "A resolução de nomes pelo servidor DNS"],
+  e:"127.0.0.1 testa o próprio sistema. Depois vêm: IP da máquina (interface), gateway (rede local), 8.8.8.8 (internet) e um domínio (DNS). A primeira etapa que falhar aponta o local do problema.",
+  i:()=>term("Prompt de Comando",[["c","C:\\&gt; ping 127.0.0.1",.3],["d","",.5],["g","Resposta de 127.0.0.1: bytes=32 tempo&lt;1ms TTL=128"],["g","Resposta de 127.0.0.1: bytes=32 tempo&lt;1ms TTL=128"],["g","Resposta de 127.0.0.1: bytes=32 tempo&lt;1ms TTL=128"],["d","Pacotes: Enviados = 4, Recebidos = 4, Perdidos = 0 (0% de perda)"],["y","Próximo teste: IP da máquina → gateway → 8.8.8.8 → domínio"]])},
+
+ {t:"IP privado × IP público",
+  c:"João diz: “Professor, meu IP é 192.168.1.10, mas o site ‘qual é o meu IP’ mostra outro número!”. O professor explica que dentro de casa os aparelhos usam IPs privados e o roteador usa um IP público para acessar a internet.",
+  q:"Qual dos endereços abaixo é o único IP público?",
+  o:["200.123.45.67","192.168.1.10","10.0.0.25","172.16.5.8"],
+  e:"As faixas privadas são 10.0.0.0–10.255.255.255, 172.16.0.0–172.31.255.255 e 192.168.0.0–192.168.255.255. O 200.123.45.67 está fora delas: é um endereço roteável na internet.",
+  i:()=>ILL.topo({b:0,l:["PC do João","Switch","Roteador","Internet"],s:["192.168.1.10",null,"faz a ponte","IP visto: ?"]})},
+
+ {t:"Cabeamento · testador",
+  c:"Larissa crimpa seu primeiro cabo de rede e o conecta ao testador. Na unidade principal os LEDs acendem de 1 a 8. Na unidade remota, a sequência pula um LED: o número 3 nunca acende.",
+  q:"Que tipo de defeito o testador está indicando?",
+  o:["Fio aberto (interrompido) no pino 3",
+     "Curto-circuito entre dois fios",
+     "Cabo em perfeito estado",
+     "Fios invertidos (crossover)"],
+  e:"LED que não acende = circuito aberto: aquele fio está rompido ou não chegou ao contato. No curto, dois LEDs acendem juntos; nos invertidos, acendem fora de ordem.",
+  i:()=>ILL.tester()},
+
+ {t:"Cabeamento · T568B",
+  c:"Antes de crimpar o conector RJ45, Larissa organiza os oito fios no padrão T568B, o mais usado em redes locais. Ela esqueceu quais cores vão nas duas primeiras posições.",
+  q:"No padrão T568B, quais são as cores dos pinos 1 e 2?",
+  o:["Branco/Laranja e Laranja",
+     "Branco/Verde e Verde",
+     "Azul e Branco/Azul",
+     "Branco/Marrom e Marrom"],
+  e:"T568B: branco/laranja, laranja, branco/verde, azul, branco/azul, verde, branco/marrom, marrom. No T568A os pares laranja e verde trocam de lugar. O importante é usar o mesmo padrão nas duas pontas.",
+  i:()=>ILL.wires()},
+
+ {t:"Velocidade do link",
+  c:"Uma academia contratou 500 Mega. No computador da recepção, ligado por cabo, o teste nunca passa de 95 Mbps. Nas propriedades da placa de rede aparece “Velocidade: 100 Mbps”, embora o roteador e a placa sejam Gigabit.",
+  q:"Qual é a causa mais provável?",
+  o:["Cabo de categoria inadequada, com fios danificados ou conector mal crimpado, fazendo o link negociar só 100 Mbps",
+     "Servidor DNS lento",
+     "Conflito de endereço IP",
+     "Canal de Wi-Fi congestionado"],
+  e:"1 Gbps exige os quatro pares em bom estado e cabo Cat5e ou superior. Um fio rompido ou mal crimpado faz a porta negociar 100 Mbps. Teste com outro cabo e outra porta.",
+  i:()=>ILL.gauge([{v:.1,label:"link negociado (esperado: 1000 Mbps)",big:"100 Mbps",col:C.red}])},
+
+ {t:"Conflito de IP",
+  c:"A impressora da secretaria foi configurada manualmente com o IP 192.168.1.50. Dias depois, um notebook novo recebeu do roteador o mesmo endereço. Desde então, a impressão falha de vez em quando e o Windows mostra um aviso.",
+  q:"Qual é o diagnóstico?",
+  o:["Conflito de endereço IP: dois dispositivos usando o mesmo IP na rede",
+     "Perda de sinal óptico (LOS)",
+     "Fio aberto no cabo de rede da impressora",
+     "Interferência de micro-ondas no Wi-Fi"],
+  e:"Dois dispositivos com o mesmo IP geram comunicação instável. Solução: mudar o IP manual para um endereço único ou ajustar a faixa (pool) do DHCP para não sobrepor os IPs fixos.",
+  i:()=>ILL.conflito()},
+
+ {t:"Wi-Fi · canais",
+  c:"Em um condomínio com dezenas de redes Wi-Fi vizinhas, a internet de um cliente fica lenta à noite. No aplicativo analisador de Wi-Fi, Seu Raimundo vê várias redes amontoadas nos mesmos canais de 2,4 GHz.",
+  q:"Quais canais de 2,4 GHz não se sobrepõem e devem ser preferidos?",
+  o:["1, 6 e 11","1, 2 e 3","4, 8 e 12","6, 7 e 8"],
+  e:"Em 2,4 GHz cada rede ocupa vários canais vizinhos. Apenas 1, 6 e 11 não se sobrepõem. Escolha entre eles o menos congestionado e use largura de 20 MHz.",
+  i:()=>ILL.canais()},
+
+ {t:"Wi-Fi · 2,4 GHz × 5 GHz",
+  c:"O roteador de Pedro fica na sala. No quarto dos fundos, depois de duas paredes, o celular conectado na rede de 5 GHz perde o sinal o tempo todo.",
+  q:"Qual é a melhor orientação para o quarto dos fundos?",
+  o:["Usar a rede de 2,4 GHz, que tem maior alcance e atravessa melhor as paredes, mesmo sendo mais lenta",
+     "Insistir no 5 GHz, porque ele tem alcance maior que o 2,4 GHz",
+     "Tanto faz: as duas faixas têm exatamente o mesmo alcance",
+     "Desativar o DHCP do roteador para o sinal chegar mais longe"],
+  e:"2,4 GHz: maior alcance, menor velocidade e mais interferência. 5 GHz: maior velocidade, menor alcance. Também ajuda reposicionar o roteador em local central e elevado, ou usar repetidor/mesh.",
+  i:()=>ILL.paredes()},
+
+ {t:"Tracert",
+  c:"Um jogador reclama de lag. Para descobrir onde o atraso começa, o suporte executa <code>tracert</code> até o servidor do jogo e observa o tempo de cada salto (hop).",
+  q:"O que esse resultado indica?",
+  o:["A latência começa a aumentar no salto 4: é esse trecho do caminho que deve ser investigado",
+     "O problema está no computador do jogador, no salto 1",
+     "O servidor DNS não está resolvendo o nome do jogo",
+     "O cabo de rede do jogador está com um fio aberto"],
+  e:"O tracert mostra cada roteador do caminho e o tempo de resposta. Observe a partir de qual salto os tempos sobem muito. Um asterisco (*) isolado nem sempre é defeito: alguns roteadores não respondem.",
+  i:()=>term("Prompt de Comando",[["c","C:\\&gt; tracert jogo.exemplo.com",.3],["d","",.5],["g","  1     1 ms     1 ms     1 ms   192.168.1.1",.6],["g","  2     5 ms     6 ms     5 ms   10.0.0.1",.6],["g","  3    12 ms    11 ms    12 ms   177.66.1.1",.6],["r","  4   180 ms   176 ms   183 ms   200.244.7.10",.9],["r","  5   185 ms   181 ms   186 ms   jogo.exemplo.com",.6]])},
+
+ {t:"Cabo × Wi-Fi",
+  c:"Um cliente reclama que “a internet do provedor é lenta”. O técnico testa com um notebook ligado por cabo ao roteador e depois repete o teste pelo Wi-Fi, no mesmo cômodo onde o cliente costuma usar.",
+  q:"O que a comparação dos dois testes mostra?",
+  o:["O provedor entrega a velocidade; o problema está na rede sem fio (sinal, canal, interferência ou equipamento)",
+     "O provedor está entregando menos do que o contratado",
+     "O servidor DNS está lento",
+     "A fibra óptica está com sinal baixo e o LED LOS deve estar aceso"],
+  e:"Rápido no cabo e lento no Wi-Fi = problema na rede sem fio. Ajuste posição do roteador, canal, faixa (5 GHz quando perto) e verifique equipamentos antigos.",
+  i:()=>ILL.gauge([{v:.93,label:"no cabo (Ethernet)",big:"280 Mbps",col:C.green},{v:.09,label:"no Wi-Fi",big:"25 Mbps",col:C.red}])},
+
+ {t:"Comandos · ipconfig",
+  c:"O site da escola mudou de servidor. Em todos os computadores ele abre normalmente, menos em um, que insiste em procurar o endereço antigo. O técnico suspeita que esse Windows guardou a resolução de nomes antiga.",
+  q:"Qual comando limpa o cache DNS local do Windows?",
+  o:["<code>ipconfig /flushdns</code>","<code>ipconfig /release</code>","<code>ping 127.0.0.1</code>","<code>tracert google.com</code>"],
+  e:"ipconfig /flushdns limpa o cache DNS. /release libera o IP atual, /renew solicita um novo ao DHCP e /all mostra todos os detalhes da configuração.",
+  i:()=>term("Prompt de Comando",[["c","C:\\&gt; nslookup escola.exemplo.br",.3],["d","Servidor:  dns.google",.6],["g","Endereço atual do site:   45.160.20.8"],["d","",.4],["r","Navegador do PC ainda abre: 177.10.5.3 (antigo)",.6],["d","",.4],["y","C:\\&gt; ipconfig /__________",.6]])},
+
+ {t:"Latência, jitter e perda",
+  c:"Durante uma videochamada, a voz da professora fica “robotizada” e cortando. O teste de velocidade mostra o plano completo e nenhum pacote é perdido, mas o ping contínuo revela tempos de resposta que sobem e descem o tempo todo.",
+  q:"Como se chama essa variação da latência ao longo do tempo?",
+  o:["Jitter","Perda de pacotes","Largura de banda","TTL (Time To Live)"],
+  e:"Latência é o tempo de ida e volta; jitter é a oscilação desse tempo; perda de pacotes é o percentual que não chega. Jitter alto prejudica principalmente chamadas de voz, vídeo e jogos.",
+  i:()=>ILL.barras([18,95,22,140,19,88,21,120,17,104])}
+];
+
+/* ============================ ESTADO ============================ */
+const $ = id => document.getElementById(id);
+let S = null, cur = 0, tick = null;
+
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+const load = () => { try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } };
+const clear = () => { try{ localStorage.removeItem(KEY); }catch(e){} };
+const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const fmtT = s => String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+const strip = h => h.replace(/<[^>]+>/g,"").replace(/&gt;/g,">").replace(/&lt;/g,"<");
+
+function show(id){ ["scStart","scQuiz","scRes"].forEach(s => $(s).classList.toggle("hide", s!==id)); window.scrollTo(0,0); }
+
+/* ============================ INÍCIO ============================ */
+$("btStart").onclick = () => {
+  const nome = $("inNome").value.trim().replace(/\s+/g," "), turma = $("inTurma").value.trim();
+  if(nome.split(" ").filter(p=>p.length>1).length < 2){ $("errStart").textContent = "Digite seu nome completo (nome e sobrenome)."; $("inNome").focus(); return; }
+  if(!turma){ $("errStart").textContent = "Informe a sua turma."; $("inTurma").focus(); return; }
+  S = { nome, turma, ini: Date.now(), ord: Q.map(q => shuffle(q.o.map((_,i)=>i))), resp: Q.map(()=>null) };
+  save(); startQuiz();
+};
+
+function startQuiz(){
+  $("pillQ").classList.remove("hide"); $("pillT").classList.remove("hide");
+  clearInterval(tick); tick = setInterval(() => { $("pillT").textContent = fmtT(Math.floor((Date.now()-S.ini)/1000)); }, 1000);
+  cur = Math.max(0, S.resp.findIndex(r => r===null)); if(S.resp.every(r=>r!==null)) cur = Q.length-1;
+  show("scQuiz"); render(true);
+}
+
+/* ============================ QUESTÃO ============================ */
+function render(full){
+  const q = Q[cur];
+  if(full){
+    $("qn").textContent = "QUESTÃO " + String(cur+1).padStart(2,"0");
+    $("qchip").textContent = q.t;
+    $("qctx").innerHTML = q.c;
+    $("qill").innerHTML = q.i();
+    $("qask").textContent = q.q;
+  }
+  $("qopts").innerHTML = S.ord[cur].map((oi,k) =>
+    `<button class="opt ${S.resp[cur]===oi?"sel":""}" data-o="${oi}" aria-pressed="${S.resp[cur]===oi}"><span class="k">${"ABCD"[k]}</span><span>${q.o[oi]}</span></button>`).join("");
+  $("qopts").querySelectorAll(".opt").forEach(b => b.onclick = () => { S.resp[cur] = +b.dataset.o; save(); render(false); });
+  const done = S.resp.filter(r=>r!==null).length;
+  $("pillQ").textContent = done + "/" + Q.length;
+  $("bar").style.width = (done/Q.length*100) + "%";
+  $("btPrev").disabled = cur===0;
+  $("btNext").classList.toggle("hide", cur===Q.length-1);
+  $("btEnd").classList.toggle("hide", !(cur===Q.length-1 || done===Q.length));
+  $("qmap").innerHTML = Q.map((_,i) => `<button class="${S.resp[i]!==null?"ok":""} ${i===cur?"cur":""}" data-i="${i}" aria-label="Ir para a questão ${i+1}">${i+1}</button>`).join("");
+  $("qmap").querySelectorAll("button").forEach(b => b.onclick = () => go(+b.dataset.i));
+}
+function go(i){ cur = Math.min(Q.length-1, Math.max(0,i)); render(true); window.scrollTo({top:0,behavior:"smooth"}); }
+$("btPrev").onclick = () => go(cur-1);
+$("btNext").onclick = () => go(cur+1);
+$("btEnd").onclick = () => {
+  const falta = S.resp.map((r,i)=>r===null?i+1:0).filter(Boolean);
+  $("ovMsg").textContent = falta.length
+    ? `Ainda há ${falta.length} questão(ões) sem resposta (${falta.join(", ")}). Questões em branco contam como erro.`
+    : "Você respondeu todas as 20 questões. Depois de finalizar não é possível alterar as respostas.";
+  $("ov").classList.remove("hide");
+};
+$("ovNo").onclick = () => $("ov").classList.add("hide");
+$("ovYes").onclick = () => { $("ov").classList.add("hide"); finish(); };
+
+/* ============================ RESULTADO ============================ */
+let R = null;
+function finish(){
+  clearInterval(tick);
+  const seg = Math.floor((Date.now()-S.ini)/1000);
+  const ok = S.resp.map(r => r===0);
+  const ac = ok.filter(Boolean).length;
+  R = { nome:S.nome, turma:S.turma, ac, nota:(ac*PONTO), seg, ok, resp:S.resp.slice(), quando:new Date() };
+  clear();
+  $("pillQ").textContent = ac + "/" + Q.length; $("pillT").textContent = fmtT(seg); $("bar").style.width = "100%";
+  const nota = R.nota.toFixed(1).replace(".",",");
+  $("rNota").textContent = nota; $("rAc").textContent = ac; $("rEr").textContent = Q.length-ac; $("rTp").textContent = fmtT(seg);
+  $("rTit").textContent = ac>=18 ? "Excelente diagnóstico!" : ac>=14 ? "Bom trabalho!" : ac>=10 ? "Você está no caminho" : "Vale revisar o guia";
+  $("rSub").textContent = R.nome + " · " + R.turma;
+  const col = ac>=14 ? C.green : ac>=10 ? C.amber : C.red;
+  $("ringArc").style.stroke = col;
+  $("rev").innerHTML = Q.map((q,i) => {
+    const r = R.resp[i];
+    return `<div class="rv ${R.ok[i]?"":"x"}"><h4>${i+1}. ${q.q}</h4>
+      <p><span class="tag ${R.ok[i]?"c":"e"}">${R.ok[i]?"Acertou":"Errou"}</span>Sua resposta: ${r===null?"<i>em branco</i>":q.o[r]}</p>
+      ${R.ok[i]?"":`<p><span class="tag c">Correta</span>${q.o[0]}</p>`}
+      <p class="exp">${q.e}</p></div>`; }).join("");
+  show("scRes");
+  requestAnimationFrame(() => setTimeout(() => { $("ringArc").style.strokeDashoffset = 540.4*(1-ac/Q.length); }, 60));
+  enviar();
+}
+
+async function enviar(){
+  const box = $("sendBox");
+  box.className = "send w"; box.innerHTML = `<span class="spin"></span><span>Enviando resultado ao professor…</span>`;
+  const nota = R.nota.toFixed(1).replace(".",",");
+  const dados = {
+    _subject: `Simulado Diagnóstico de Redes — ${R.nome} — ${R.ac}/${Q.length} (nota ${nota})`,
+    _template: "table", _captcha: "false",
+    "Aluno(a)": R.nome,
+    "Turma": R.turma,
+    "Pontuação": `${R.ac} acertos de ${Q.length} — nota ${nota}`,
+    "Tempo": fmtT(R.seg),
+    "Data e hora": R.quando.toLocaleString("pt-BR"),
+    "Erros": R.ok.map((o,i)=>o?null:(i+1)+(R.resp[i]===null?" (branco)":"")).filter(Boolean).join(", ") || "nenhum",
+    "Respostas": R.ok.map((o,i)=>`${i+1}${o?"✔":"✘"}`).join("  ")
+  };
+  try{
+    const r = await fetch(ENDPOINT, { method:"POST", headers:{ "Content-Type":"application/json", "Accept":"application/json" }, body: JSON.stringify(dados) });
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok || String(j.success) !== "true") throw new Error(j.message || "falha");
+    box.className = "send ok"; box.innerHTML = `<span>✔ Resultado enviado ao professor (${EMAIL_PROFESSOR}).</span>`;
+  }catch(e){
+    const corpo = encodeURIComponent(`Aluno(a): ${R.nome}\nTurma: ${R.turma}\nPontuação: ${R.ac}/${Q.length} — nota ${nota}\nTempo: ${fmtT(R.seg)}\nData: ${R.quando.toLocaleString("pt-BR")}`);
+    box.className = "send no";
+    box.innerHTML = `<span>✘ Não foi possível enviar automaticamente. Não feche esta página: chame o professor e mostre esta tela.</span>
+      <button class="btn" id="btRetry">Tentar novamente</button>
+      <a class="btn o" style="text-decoration:none" href="mailto:${EMAIL_PROFESSOR}?subject=${encodeURIComponent(dados._subject)}&body=${corpo}">Enviar pelo meu e-mail</a>`;
+    $("btRetry").onclick = enviar;
+  }
+}
+
+/* ============================ RETOMADA ============================ */
+(function(){
+  const old = load();
+  if(old && old.nome && Array.isArray(old.resp) && old.resp.length===Q.length){ S = old; startQuiz(); }
+  ["inNome","inTurma"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key==="Enter") $("btStart").click(); }));
+})();
+</script>
+</body>
+</html>
